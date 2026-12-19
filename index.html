@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CarPriceIQ · Used Car Price Predictor</title>
+  <meta name="description" content="Estimate the resale price of a used car with machine learning, or just talk to the voice assistant.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffb020'/%3E%3Cpath d='M6 20l2-5c.5-1.200 1.500-2 2.800-2h10.400c1.300 0 2.300.8 2.800 2l2 5v3H6z' fill='%23140d00'/%3E%3C/svg%3E">
+  <script>
+    try {
+      var saved = localStorage.getItem("carpriceiq-theme");
+      if (saved) document.documentElement.dataset.theme = saved;
+      else if (window.matchMedia("(prefers-color-scheme: light)").matches) document.documentElement.dataset.theme = "light";
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip" href="#car-form">Skip to the form</a>
+
+  <header class="top">
+    <a class="brand" href="/" aria-label="CarPriceIQ home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M6 20l2-5c.5-1.2 1.5-2 2.8-2h10.4c1.3 0 2.3.8 2.8 2l2 5v3H6z"/><circle cx="11" cy="23" r="2.4"/><circle cx="21" cy="23" r="2.4"/></svg>
+      </span>
+      <span>CarPriceIQ</span>
+    </a>
+    <div class="top-actions">
+      <button class="btn ghost" id="open-bot-top" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.900V22h2v-3.100A7 7 0 0 0 19 12z"/></svg>
+        Talk to AutoBot
+      </button>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch light or dark theme" title="Switch theme">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100L7 17M17 7l2.100-2.100" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow"><span class="dot"></span> Machine-learning price estimate</p>
+      <h1>Know what your car is <em>really worth.</em></h1>
+      <p class="lede">Enter a few details, or simply tell the voice assistant about your car. Get an instant resale estimate with a realistic price range.</p>
+      <div class="hero-cta">
+        <button class="btn primary big" id="open-bot-hero" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.900V22h2v-3.100A7 7 0 0 0 19 12z"/></svg>
+          Speak to estimate
+        </button>
+        <a class="btn ghost big" href="#car-form">Use the form</a>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <form id="car-form" class="card form-card" novalidate autocomplete="off">
+        <div class="card-head">
+          <h2>Car details</h2>
+          <button class="link-btn" id="reset-form" type="button">Clear</button>
+        </div>
+
+        <div class="row two">
+          <div class="field" data-field="year">
+            <label for="year">Year of manufacture</label>
+            <input id="year" name="year" type="number" inputmode="numeric" min="{{ limits.year[0] }}" max="{{ limits.year[1] }}" placeholder="e.g. 2017" value="{{ submitted.get('year', '') }}">
+          </div>
+          <div class="field" data-field="present_price">
+            <label for="present_price">Showroom price <span class="hint">in lakhs</span></label>
+            <input id="present_price" name="present_price" type="number" inputmode="decimal" step="0.01" min="0.1" placeholder="e.g. 8.5" value="{{ submitted.get('present_price', '') }}">
+          </div>
+        </div>
+
+        <div class="field" data-field="kms_driven">
+          <label for="kms_driven">Kilometres driven</label>
+          <input id="kms_driven" name="kms_driven" type="number" inputmode="numeric" min="0" placeholder="e.g. 45000" value="{{ submitted.get('kms_driven', '') }}">
+        </div>
+
+        <fieldset class="field" data-field="fuel_type">
+          <legend>Fuel type</legend>
+          <div class="chips">
+            {% for option in choices.fuel_type %}
+            <label class="chip"><input type="radio" name="fuel_type" value="{{ option }}" {{ 'checked' if submitted.get('fuel_type') == option }}><span>{{ option }}</span></label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <div class="row two">
+          <fieldset class="field" data-field="seller_type">
+            <legend>Seller type</legend>
+            <div class="chips">
+              {% for option in choices.seller_type %}
+              <label class="chip"><input type="radio" name="seller_type" value="{{ option }}" {{ 'checked' if submitted.get('seller_type') == option }}><span>{{ option }}</span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          <fieldset class="field" data-field="transmission">
+            <legend>Transmission</legend>
+            <div class="chips">
+              {% for option in choices.transmission %}
+              <label class="chip"><input type="radio" name="transmission" value="{{ option }}" {{ 'checked' if submitted.get('transmission') == option }}><span>{{ option }}</span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+        </div>
+
+        <fieldset class="field" data-field="owner">
+          <legend>Previous owners <span class="hint">0 = you are the first owner</span></legend>
+          <div class="chips">
+            {% for option in choices.owner %}
+            <label class="chip"><input type="radio" name="owner" value="{{ option }}" {{ 'checked' if submitted.get('owner')|string == option|string }}><span>{{ option }}{{ '+' if option == 3 }}</span></label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <p class="form-error" id="form-error" role="alert" {% if not error %}hidden{% endif %}>{{ error or '' }}</p>
+
+        <button class="btn primary wide" id="submit-btn" type="submit">
+          <span class="btn-label">Estimate price</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <aside class="card result-card" id="result" aria-live="polite" aria-label="Price estimate">
+        <!-- filled by app.js -->
+      </aside>
+    </section>
+
+    <section class="steps" aria-label="How it works">
+      <div><span class="num">1</span><h3>Describe the car</h3><p>Type the details or say them out loud, in one sentence or one at a time.</p></div>
+      <div><span class="num">2</span><h3>The model estimates</h3><p>A Random Forest trained on used-car sales predicts the selling price.</p></div>
+      <div><span class="num">3</span><h3>See a realistic range</h3><p>Get the likely price band and how much of the showroom value the car keeps.</p></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Estimates only. Real market prices depend on condition, location and demand.</p>
+  </footer>
+
+  <!-- ===== Voice assistant ===== -->
+  <button class="fab" id="bot-fab" type="button" aria-label="Open the AutoBot voice assistant" aria-expanded="false" aria-controls="bot">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.900V22h2v-3.100A7 7 0 0 0 19 12z"/></svg>
+  </button>
+
+  <section class="bot" id="bot" role="dialog" aria-label="AutoBot voice assistant" aria-hidden="true">
+    <header class="bot-head">
+      <span class="orb" id="orb" aria-hidden="true"></span>
+      <div class="bot-title">
+        <strong>AutoBot</strong>
+        <span id="bot-status" role="status">Ready</span>
+      </div>
+      <button class="icon-btn" id="bot-close" type="button" aria-label="Close assistant">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      </button>
+    </header>
+
+    <div class="bot-opts">
+      <label class="select">
+        <span class="sr-only">Voice language</span>
+        <select id="bot-lang">
+          <option value="en-IN">English (India)</option>
+          <option value="hi-IN">हिन्दी</option>
+          <option value="en-US">English (US)</option>
+          <option value="en-GB">English (UK)</option>
+        </select>
+      </label>
+      <label class="toggle"><input type="checkbox" id="opt-speak" checked><span>Speak replies</span></label>
+      <label class="toggle"><input type="checkbox" id="opt-hands"><span>Hands-free</span></label>
+    </div>
+
+    <div class="messages" id="messages" role="log" aria-live="polite"></div>
+
+    <div class="suggest" id="suggest">
+      <button type="button" data-say="Estimate my car price">Estimate my car price</button>
+      <button type="button" data-say="2017 petrol manual, showroom price 8 lakh, 45000 kilometres, individual seller, first owner">Try an example</button>
+      <button type="button" data-say="Help">What can you do?</button>
+    </div>
+
+    <p class="live" id="live" aria-hidden="true"></p>
+    <p class="bot-note" id="bot-note" hidden></p>
+
+    <form class="composer" id="composer" autocomplete="off">
+      <input id="bot-input" type="text" maxlength="300" placeholder="Type or tap the mic…" aria-label="Message to AutoBot">
+      <button class="send" type="submit" aria-label="Send message">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L20 4l-6.500 16-2.800-6.700z"/></svg>
+      </button>
+      <button class="mic" id="mic" type="button" aria-label="Start speaking" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.900V22h2v-3.100A7 7 0 0 0 19 12z"/></svg>
+      </button>
+    </form>
+  </section>
+
+  <script id="app-data" type="application/json">{{ {'initialResult': result, 'initialInputs': submitted, 'limits': limits} | tojson }}</script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
