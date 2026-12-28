@@ -87,8 +87,9 @@ Open **http://127.0.0.1:5001** in your browser.
 
 ## Deployment
 
-The repository contains Vercel deployment configuration. A public live application URL has not been confirmed, so no live-demo link is listed here yet.
+The application is deployed on **Vercel**.
 
+- **Live Demo:** [https://carpriceiqvercel.vercel.app/](https://carpriceiqvercel.vercel.app/)
 - Source code: [CarPriceIQ on GitHub](https://github.com/prajjawalmishra05-dev/CarPriceIQ)
 
 ## Screenshots
